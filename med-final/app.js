@@ -71,7 +71,7 @@ function weekView(){
  $('#main').innerHTML=`<div class="weekhead"><div class="eyebrow">의과학연구 2–2 / ${pad(week)}주차</div><h1>${esc(m.title)}</h1><p class="muted">${esc(m.brief)} · <span id="readCount">읽음 ${doneCount(week)} / ${m.slides}</span> · <span id="questionCount">${questionProgress(week)}</span></p></div><nav class="tabs" aria-label="학습 영역">${nav.map(([v,t])=>`<button data-tab="${v}" class="${tab===v?'on':''}" aria-pressed="${tab===v}">${t}</button>`).join('')}</nav><div id="view"></div><p class="mobile-progress"><a class="button" href="#/audit">자료 검수표</a></p>`;section();if(tab!=='slides')window.scrollTo({top:0,behavior:'instant'});
 }
 function section(){if(tab==='slides')slides();else if(tab==='books')books();else if(week===4&&['papers','original','quiz'].includes(tab))legacy();else if(tab==='papers')papers();else questions()}
-function legacy(){const v={papers:'papers',quiz:'quiz',original:'slides'}[tab];$('#view').innerHTML=`<iframe title="4주차 기존 인터랙티브 학습지" src="w04.html?view=${v}${tab==='original'?'&page='+(state.slide+1):''}"></iframe>`}
+function legacy(){const v={papers:'papers',quiz:'quiz',original:'slides'}[tab];$('#view').innerHTML=`${tab==='papers'?studentPaperNotes(data.books):''}<iframe title="4주차 기존 인터랙티브 학습지" src="w04.html?view=${v}${tab==='original'?'&page='+(state.slide+1):''}"></iframe>`}
 function img(url,alt,cl=''){return url?`<img class="${cl}" src="${esc(url)}" alt="${esc(alt)}" data-zoom="${esc(url)}" loading="lazy" decoding="async">`:''}
 let pageImages, stickySizes, scrollFrame=0;
 let lectureRows=[];
@@ -158,6 +158,16 @@ function paperField(a,k){
  return k==='d'?'<p>아래 수업 원자료에서 대상과 설계가 허용하는 해석 범위를 확인하세요.</p>':'<p>아래 원문의 수치·그림과 수업 자료를 함께 읽으세요.</p>';
 }
 function sourcesGrid(ref){return '<div class="evidence">'+ref.map(p=>`<figure>${img(p.img,(p.file!==undefined?fileName(p.file):'원본 논문')+' PDF '+p.p+'쪽')}<figcaption>${p.file!==undefined?src(p.file,p.p):'논문 PDF '+p.p+'쪽 · '+esc(p.tags.join(', '))}</figcaption></figure>`).join('')+'</div>'}
+function studentPaperNotes(books){
+ const notes=books.filter(b=>b.label==='논문정리');
+ if(!notes.length)return '<p class="src">별도 동기 논문 정리본이 확인되지 않은 주차야. 수업 필기는 ‘섭노·정리’ 탭에서 볼 수 있어.</p>';
+ const count=notes.reduce((sum,b)=>sum+b.pages.length,0);
+ return '<details class="auditbox"><summary>동기 논문 정리본 전체 · '+count+'쪽 펼치기</summary>'+
+  '<p class="src">동기들이 만든 원본 그대로 · 클릭하면 확대됩니다.</p>'+
+  notes.map(b=>'<section class="sourcebook"><h3>'+esc(b.title)+'</h3>'+
+   b.pages.map(p=>'<figure>'+img(p.img,b.title+' · PDF '+p.p+'쪽','sourcepage')+
+    '<figcaption>동기 논문 정리본 · PDF '+p.p+'쪽 / '+b.pages.length+'쪽</figcaption></figure>').join('')+'</section>').join('')+'</details>';
+}
 function paperQuick(a){
  const malaria=a.title==='Permethrin-Treated Baby Wraps for the Prevention of Malaria';
  const what=malaria?'우간다에서 모자 400쌍을 무작위로 나눠, 퍼메트린 처리 아기 포대기와 대조 포대기를 24주간 비교했다.':a.ko?.intro;
@@ -170,9 +180,9 @@ function paperQuick(a){
   (malaria?'<p class="src"><a href="https://www.nejm.org/doi/full/10.1056/NEJMoa2501628" target="_blank" rel="noopener noreferrer">NEJM 원문 · 표 2</a></p>':'')+'</section>';
 }
 function papers(){
- const arr=data.articles,a=arr[article];if(!a){$('#view').innerHTML='<p>수업에서 다룬 논문의 출처를 확인 중입니다.</p>';return}
+ const arr=data.articles,a=arr[article];if(!a){$('#view').innerHTML=studentPaperNotes(data.books)+'<p>수업에서 다룬 논문의 출처를 확인 중입니다.</p>';return}
  const ref=a.pages.filter(p=>p.tags.length),highlight=a.evidence;
- $('#view').innerHTML=`<div class="switch"><button data-paper-step="-1" ${article===0?'disabled':''}>← 앞 논문</button><select id="paperSel" aria-label="논문 선택">${arr.map((v,j)=>`<option value="${j}" ${article===j?'selected':''}>${j+1} / ${arr.length} · ${esc(v.title)}</option>`).join('')}</select><button data-paper-step="1" ${article===arr.length-1?'disabled':''}>다음 논문 →</button></div><article class="paper">${paperQuick(a)}<div class="paperTop"><figure>${img(a.cover,a.title+' · 원본 PDF 첫 페이지','paperPage')}<figcaption>원본 PDF 1쪽 전체 · 클릭하여 확대</figcaption><div class="tools"><button data-action="copy">이미지 복사</button><a class="button" href="${esc(a.cover)}" download="${esc(a.title.replace(/[^\w가-힣 -]/g,'').slice(0,90))}.png">PNG 저장</a></div></figure><div><span class="over">연구 소개</span><h2>${esc(a.title)}</h2>${paperField(a,'intro')}<p class="src">${esc(a.file)}</p><p class="src">${esc(a.source)}</p></div></div><section><h3>Discussion · 해석과 한계</h3>${paperField(a,'d')}</section><section><h3>Results · 관찰값과 근거</h3>${paperField(a,'r')}<p class="src">쪽 표시는 PDF 파일 첫 장부터 센 번호입니다. 저널 인쇄 쪽번호는 원본 이미지의 머리말·꼬리말에서 확인할 수 있습니다.</p><h3>수업에서 짚은 원자료</h3>${sourcesGrid(highlight)}${ref.length?`<details open><summary>원문 표·그림이 있는 페이지 (${ref.length})</summary>${sourcesGrid(ref)}</details>`:''}<details><summary>논문 원문 전체 · ${a.pages.length}쪽</summary><select id="origSel" aria-label="원문 PDF 쪽">${a.pages.map(p=>`<option value="${p.p-1}">PDF ${p.p}쪽</option>`).join('')}</select><div id="origPage">${img(a.pages[0].img,'논문 PDF 1쪽','sourcepage')}</div></details></section></article>${data.missing?.length?`<details class="auditbox"><summary>원본 PDF 미확인 문헌 (${data.missing.length})</summary><ul>${data.missing.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`:''}`;
+ $('#view').innerHTML=`${studentPaperNotes(data.books)}<div class="switch"><button data-paper-step="-1" ${article===0?'disabled':''}>← 앞 논문</button><select id="paperSel" aria-label="논문 선택">${arr.map((v,j)=>`<option value="${j}" ${article===j?'selected':''}>${j+1} / ${arr.length} · ${esc(v.title)}</option>`).join('')}</select><button data-paper-step="1" ${article===arr.length-1?'disabled':''}>다음 논문 →</button></div><article class="paper">${paperQuick(a)}<div class="paperTop"><figure>${img(a.cover,a.title+' · 원본 PDF 첫 페이지','paperPage')}<figcaption>원본 PDF 1쪽 전체 · 클릭하여 확대</figcaption><div class="tools"><button data-action="copy">이미지 복사</button><a class="button" href="${esc(a.cover)}" download="${esc(a.title.replace(/[^\w가-힣 -]/g,'').slice(0,90))}.png">PNG 저장</a></div></figure><div><span class="over">연구 소개</span><h2>${esc(a.title)}</h2>${paperField(a,'intro')}<p class="src">${esc(a.file)}</p><p class="src">${esc(a.source)}</p></div></div><section><h3>Discussion · 해석과 한계</h3>${paperField(a,'d')}</section><section><h3>Results · 관찰값과 근거</h3>${paperField(a,'r')}<p class="src">쪽 표시는 PDF 파일 첫 장부터 센 번호입니다. 저널 인쇄 쪽번호는 원본 이미지의 머리말·꼬리말에서 확인할 수 있습니다.</p><h3>수업에서 짚은 원자료</h3>${sourcesGrid(highlight)}${ref.length?`<details open><summary>원문 표·그림이 있는 페이지 (${ref.length})</summary>${sourcesGrid(ref)}</details>`:''}<details><summary>논문 원문 전체 · ${a.pages.length}쪽</summary><select id="origSel" aria-label="원문 PDF 쪽">${a.pages.map(p=>`<option value="${p.p-1}">PDF ${p.p}쪽</option>`).join('')}</select><div id="origPage">${img(a.pages[0].img,'논문 PDF 1쪽','sourcepage')}</div></details></section></article>${data.missing?.length?`<details class="auditbox"><summary>원본 PDF 미확인 문헌 (${data.missing.length})</summary><ul>${data.missing.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`:''}`;
 }
 function qcard(q){
  const ans=state.answers[q.id]||{},grade=ans.grade,graded=['right','wrong','review'].includes(grade),val=ans.value??'';
