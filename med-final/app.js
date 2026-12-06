@@ -159,14 +159,26 @@ function paperField(a,k){
 }
 function sourcesGrid(ref){return '<div class="evidence">'+ref.map(p=>`<figure>${img(p.img,(p.file!==undefined?fileName(p.file):'원본 논문')+' PDF '+p.p+'쪽')}<figcaption>${p.file!==undefined?src(p.file,p.p):'논문 PDF '+p.p+'쪽 · '+esc(p.tags.join(', '))}</figcaption></figure>`).join('')+'</div>'}
 function studentPaperNotes(books){
- const notes=books.filter(b=>b.label==='논문정리');
- if(!notes.length)return '<p class="src">별도 동기 논문 정리본이 확인되지 않은 주차야. 수업 필기는 ‘섭노·정리’ 탭에서 볼 수 있어.</p>';
+ const condensed=books.filter(b=>b.label==='논문정리');
+ const notes=condensed.length?condensed:books.filter(b=>b.label==='섭노'&&!/수업자료|강의안/.test(b.title));
+ const label=condensed.length?'동기 논문 정리본':'동기 섭노 원본';
+ if(!notes.length)return '<p class="src">확인된 동기 정리본이 없습니다.</p>';
  const count=notes.reduce((sum,b)=>sum+b.pages.length,0);
- return '<details class="auditbox"><summary>동기 논문 정리본 전체 · '+count+'쪽 펼치기</summary>'+
-  '<p class="src">동기들이 만든 원본 그대로 · 클릭하면 확대됩니다.</p>'+
+ return '<details class="auditbox"><summary>'+label+' 전체 · '+count+'쪽 펼치기</summary>'+
+  '<p class="src">'+(condensed.length?'동기들이 만든 원본 그대로':'별도 동기 논문 정리본이 확인되지 않아 해당 주차 섭노 원본을 제공합니다')+' · 클릭하면 확대됩니다.</p>'+
   notes.map(b=>'<section class="sourcebook"><h3>'+esc(b.title)+'</h3>'+
    b.pages.map(p=>'<figure>'+img(p.img,b.title+' · PDF '+p.p+'쪽','sourcepage')+
-    '<figcaption>동기 논문 정리본 · PDF '+p.p+'쪽 / '+b.pages.length+'쪽</figcaption></figure>').join('')+'</section>').join('')+'</details>';
+    '<figcaption>'+label+' · PDF '+p.p+'쪽 / '+b.pages.length+'쪽</figcaption></figure>').join('')+'</section>').join('')+'</details>';
+}
+const paperAdditions={"75":["박출률이 낮은 심부전 환자에게 기존 치료에 디지톡신 또는 위약을 더한 무작위시험이다.","사망 또는 심부전 악화로 첫 입원한 복합 사건은 39.5% 대 44.1%였다(HR 0.82, 95% CI 0.69–0.98).","복합 결과가 감소했다고 사망과 입원이 각각 감소했다고 쓸 수는 없다. HR 0.82도 18%p 감소가 아니다.","https://www.nejm.org/doi/full/10.1056/NEJMoa2415471"],"94":["입원 COVID-19 환자에서 덱사메타손과 통상치료를 무작위로 비교해 28일 사망을 평가했다.","28일 사망은 22.9% 대 25.7%였다. 연령 보정 비율비는 0.83(95% CI 0.75–0.93)이었다.","전체 결과와 산소·환기 지원 여부별 결과는 다르다. ‘한 하위군에서만 유의’하다는 사실만으로 하위군 효과 차이를 결론내리지 않는다.","https://www.nejm.org/doi/10.1056/NEJMoa2021436"]};
+const paperReadingTips={"46":"STROBE는 보고 지침이다. 체크리스트를 채웠다고 편향이 없거나 연구 질이 높아지는 건 아니다.","48":"이 자료는 새 증후군의 양상을 묘사하는 데 강하지만, 비교군이 없으므로 노출의 상대위험을 계산할 수 없다.","49":"환자–대조군 연구에서는 환자 수와 대조군 수를 연구자가 정한다. 모집 인원으로 발생 위험을 산출하지 않는다.","51":"국가 단위의 초콜릿 소비와 수상자 수가 함께 움직여도 개인이 초콜릿을 먹으면 인지 기능이 오른다고 결론 낼 수 없다.","53":"금연 연령별 생존곡선을 볼 때 기저 위험과 당시 영국 남성 의사 집단이라는 적용 범위를 확인한다.","62":"사례 보고는 이상 신호를 포착하기 좋지만, 노출된 임신 전체를 모르므로 발생률을 계산할 수 없다.","68":"A군 p<0.05, B군 p>0.05가 주어져도 A와 B의 효과 차이는 직접 검정해야 한다.","72":"일차 평가변수가 유의하지 않으면 이차 결과가 사전 지정됐는지, 다중검정을 조정했는지 확인한다.","77":"p=0.03의 의미를 귀무가설과 모형을 명시해 한 문장으로 써 보고, 가설이 참일 확률이라는 설명과 구별한다.","95":"심실 조기수축이 줄었다는 대리지표와 실제 사망이 늘었다는 환자 결과가 충돌한다. 결론은 후자를 우선한다.","98":"골절 이득과 심혈관 위해를 서로 다른 결과로 적고, 절대 발생률과 추적 기간이 같을 때만 절대 차이를 비교한다.","101":"사건이 적을 때 이득 때문에 일찍 멈추면 처음 관찰한 효과 크기가 과장될 수 있다.","109":"배정 은폐는 등록 전에 다음 군을 못 알게 하는 것, 눈가림은 배정 뒤 실제 처치를 모르게 하는 것이다.","116":"유병률이 높은 결과에서는 OR이 PR보다 1에서 더 멀 수 있다. 1.8을 곧바로 ‘유병률 1.8배’라고 쓰지 않는다.","118":"통합 결과는 전체 평균 효과다. 하위군 간 효과 차이는 신뢰구간의 겹침만 보지 말고 상호작용을 읽는다.","157":"‘차이를 못 찾음’과 ‘의미 있는 차이가 없음을 보임’을 신뢰구간 폭으로 구분한다.","159":"I²가 낮아도 임상적 차이가 없다는 뜻은 아니고, 높아도 통합 효과가 자동으로 무효는 아니다.","160":"깔때기 그림이 비대칭이라고 곧바로 출판 편향이 입증되지는 않는다. 작은 연구의 대상·설계 차이도 살핀다."};
+function paperStudySupplement(a,w){
+ if(![5,6,9].includes(w))return '';
+ const special=paperAdditions[a.id], tip=paperReadingTips[a.id];
+ const rows=[['연구 개요',special?.[0]??a.ko?.intro],['Discussion · 해석과 한계',special?.[2]??a.ko?.d],['핵심 결과·근거',special?.[1]??a.ko?.r],['시험에서 구분할 점',tip]];
+ return '<section class="auditbox"><h3>[AI 보충] 논문 정리</h3>'+
+ rows.filter(([,v])=>v).map(([k,v])=>'<h4>'+k+'</h4><p>'+esc(v)+'</p>').join('')+
+ (special?'<p class="src"><a href="'+esc(special[3])+'" target="_blank" rel="noopener noreferrer">원문 출처</a></p>':'<p class="src">근거: 아래 논문 원문 및 수업 자료. 확인되지 않은 수치는 추가하지 않았습니다.</p>')+'</section>';
 }
 function paperQuick(a){
  const malaria=a.title==='Permethrin-Treated Baby Wraps for the Prevention of Malaria';
@@ -182,7 +194,7 @@ function paperQuick(a){
 function papers(){
  const arr=data.articles,a=arr[article];if(!a){$('#view').innerHTML=studentPaperNotes(data.books)+'<p>수업에서 다룬 논문의 출처를 확인 중입니다.</p>';return}
  const ref=a.pages.filter(p=>p.tags.length),highlight=a.evidence;
- $('#view').innerHTML=`${studentPaperNotes(data.books)}<div class="switch"><button data-paper-step="-1" ${article===0?'disabled':''}>← 앞 논문</button><select id="paperSel" aria-label="논문 선택">${arr.map((v,j)=>`<option value="${j}" ${article===j?'selected':''}>${j+1} / ${arr.length} · ${esc(v.title)}</option>`).join('')}</select><button data-paper-step="1" ${article===arr.length-1?'disabled':''}>다음 논문 →</button></div><article class="paper">${paperQuick(a)}<div class="paperTop"><figure>${img(a.cover,a.title+' · 원본 PDF 첫 페이지','paperPage')}<figcaption>원본 PDF 1쪽 전체 · 클릭하여 확대</figcaption><div class="tools"><button data-action="copy">이미지 복사</button><a class="button" href="${esc(a.cover)}" download="${esc(a.title.replace(/[^\w가-힣 -]/g,'').slice(0,90))}.png">PNG 저장</a></div></figure><div><span class="over">연구 소개</span><h2>${esc(a.title)}</h2>${paperField(a,'intro')}<p class="src">${esc(a.file)}</p><p class="src">${esc(a.source)}</p></div></div><section><h3>Discussion · 해석과 한계</h3>${paperField(a,'d')}</section><section><h3>Results · 관찰값과 근거</h3>${paperField(a,'r')}<p class="src">쪽 표시는 PDF 파일 첫 장부터 센 번호입니다. 저널 인쇄 쪽번호는 원본 이미지의 머리말·꼬리말에서 확인할 수 있습니다.</p><h3>수업에서 짚은 원자료</h3>${sourcesGrid(highlight)}${ref.length?`<details open><summary>원문 표·그림이 있는 페이지 (${ref.length})</summary>${sourcesGrid(ref)}</details>`:''}<details><summary>논문 원문 전체 · ${a.pages.length}쪽</summary><select id="origSel" aria-label="원문 PDF 쪽">${a.pages.map(p=>`<option value="${p.p-1}">PDF ${p.p}쪽</option>`).join('')}</select><div id="origPage">${img(a.pages[0].img,'논문 PDF 1쪽','sourcepage')}</div></details></section></article>${data.missing?.length?`<details class="auditbox"><summary>원본 PDF 미확인 문헌 (${data.missing.length})</summary><ul>${data.missing.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`:''}`;
+ $('#view').innerHTML=`${studentPaperNotes(data.books)}<div class="switch"><button data-paper-step="-1" ${article===0?'disabled':''}>← 앞 논문</button><select id="paperSel" aria-label="논문 선택">${arr.map((v,j)=>`<option value="${j}" ${article===j?'selected':''}>${j+1} / ${arr.length} · ${esc(v.title)}</option>`).join('')}</select><button data-paper-step="1" ${article===arr.length-1?'disabled':''}>다음 논문 →</button></div><article class="paper">${[5,6,9].includes(week)?paperStudySupplement(a,week):paperQuick(a)}<div class="paperTop"><figure>${img(a.cover,a.title+' · 원본 PDF 첫 페이지','paperPage')}<figcaption>원본 PDF 1쪽 전체 · 클릭하여 확대</figcaption><div class="tools"><button data-action="copy">이미지 복사</button><a class="button" href="${esc(a.cover)}" download="${esc(a.title.replace(/[^\w가-힣 -]/g,'').slice(0,90))}.png">PNG 저장</a></div></figure><div><span class="over">연구 소개</span><h2>${esc(a.title)}</h2>${paperField(a,'intro')}<p class="src">${esc(a.file)}</p><p class="src">${esc(a.source)}</p></div></div><section><h3>Discussion · 해석과 한계</h3>${paperField(a,'d')}</section><section><h3>Results · 관찰값과 근거</h3>${paperField(a,'r')}<p class="src">쪽 표시는 PDF 파일 첫 장부터 센 번호입니다. 저널 인쇄 쪽번호는 원본 이미지의 머리말·꼬리말에서 확인할 수 있습니다.</p><h3>수업에서 짚은 원자료</h3>${sourcesGrid(highlight)}${ref.length?`<details open><summary>원문 표·그림이 있는 페이지 (${ref.length})</summary>${sourcesGrid(ref)}</details>`:''}<details><summary>논문 원문 전체 · ${a.pages.length}쪽</summary><select id="origSel" aria-label="원문 PDF 쪽">${a.pages.map(p=>`<option value="${p.p-1}">PDF ${p.p}쪽</option>`).join('')}</select><div id="origPage">${img(a.pages[0].img,'논문 PDF 1쪽','sourcepage')}</div></details></section></article>${data.missing?.length?`<details class="auditbox"><summary>원본 PDF 미확인 문헌 (${data.missing.length})</summary><ul>${data.missing.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`:''}`;
 }
 function qcard(q){
  const ans=state.answers[q.id]||{},grade=ans.grade,graded=['right','wrong','review'].includes(grade),val=ans.value??'';
